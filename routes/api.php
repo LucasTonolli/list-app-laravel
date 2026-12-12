@@ -49,6 +49,10 @@ Route::prefix('v1')->group(function () {
         ->middleware('throttle:identities')
         ->name('identities.store');
 
+    Route::patch('/me', [App\Http\Controllers\V1\ProfileController::class, 'update'])
+        ->middleware(['auth:sanctum', 'throttle:api'])
+        ->name('me.update');
+
     Route::post('/identities/pairing-codes', [App\Http\Controllers\V1\PairingController::class, 'store'])
         ->middleware(['auth:sanctum', 'throttle:pairing_codes'])
         ->name('identities.pairing-codes.store');

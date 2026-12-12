@@ -3,20 +3,20 @@
 namespace App\Http\Controllers\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreIdentityRequest;
 use App\Services\IdentityService;
-use Illuminate\Http\Request;
 
 class IdentityController extends Controller
 {
     /**
      * Handle the incoming request.
      */
-    public function __invoke(Request $request, IdentityService $service)
+    public function __invoke(StoreIdentityRequest $request, IdentityService $service)
     {
-        $response = $service->register();
+        $token = $service->register($request->validated('display_name'));
 
         return response()->json([
-            'token' => $response,
+            'token' => $token,
         ]);
     }
 }
