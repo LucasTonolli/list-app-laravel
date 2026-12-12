@@ -31,6 +31,8 @@ POST /api/v1/identities
 { "token": "1|abc123..." }
 ```
 
+Uma identidade pode ter varios tokens, um por aparelho. Para usar a mesma identidade em outro aparelho, use o [pareamento de aparelhos](#parear-aparelhos).
+
 Todas as rotas de recurso abaixo vivem sob o prefixo `/api/v1`.
 
 ## Endpoints
@@ -41,6 +43,31 @@ Todas as rotas de recurso abaixo vivem sob o prefixo `/api/v1`.
 |--------|------|-----------|------|
 | POST | `/api/v1/identities` | Criar usuario | Nao |
 | GET | `/api/user` | Ver usuario autenticado | Sim |
+| POST | `/api/v1/identities/pairing-codes` | Gerar codigo para parear outro aparelho | Sim |
+| POST | `/api/v1/identities/pair` | Trocar o codigo por um token da mesma identidade | Nao |
+
+### Parear aparelhos
+
+Como a identidade e anonima, o token e a unica forma de acesso. Para usar a mesma identidade em outro aparelho (trocar de celular, usar no celular e no computador), gere um codigo no aparelho que ja esta logado e informe esse codigo no aparelho novo.
+
+```json
+// POST /api/v1/identities/pairing-codes  (aparelho logado)
+// Response 201
+{ "pairing_code": { "code": "K7MQ2XPA", "expires_at": "2026-12-12T12:05:00Z" } }
+```
+
+```json
+// POST /api/v1/identities/pair  (aparelho novo, sem token)
+{ "code": "k7mq-2xpa" }
+// Response 200
+{ "token": "2|def456..." }
+```
+
+- O codigo tem 8 caracteres de um alfabeto sem simbolos ambiguos (sem `0/O` e `1/I`), vale 5 minutos e so pode ser usado uma vez. Gerar um codigo novo invalida o anterior. O front pode mostrar o codigo tambem como QR.
+- Na troca, letras minusculas, espacos e hifens sao aceitos.
+- Codigo errado, expirado ou ja usado retorna sempre `422` com a mesma mensagem, para nao revelar qual foi o caso.
+- O banco guarda apenas o hash do codigo.
+- O pareamento nao recupera uma identidade cujo unico aparelho ja foi perdido: e preciso ter um aparelho logado para gerar o codigo.
 
 ### Listas
 
@@ -194,6 +221,8 @@ Itens possuem um campo `version` que incrementa a cada atualizacao. O cliente de
 |--------|--------|
 | API geral | 50 req/min |
 | Criar identidade | 5 req/min |
+| Gerar codigo de pareamento | 5 req/min por usuario |
+| Trocar codigo de pareamento | 5 req/min por IP |
 | Criar convites | 5 req/min |
 | Aceitar convites | 5 req/min |
 
@@ -215,8 +244,8 @@ Exceptions (regras de negocio -> respostas HTTP)
 ```
 
 - **Controllers:** versionados em `V1`, entrada da requisicao, autorizam via Policy (`$this->authorize()`) e delegam para Services
-- **Services:** logica de negocio e transacoes; convites usam locking otimista via `UPDATE ... WHERE uses < max_uses` e constraint unica no banco para evitar condicoes de corrida
+- **Services:** logica de negocio e transacoes; convites usam locking otimista via `UPDATE ... WHERE uses < max_uses` e constraint unica no banco para evitar condicoes de corrida; o pareamento usa o mesmo padrao (`UPDATE ... WHERE used_at IS NULL AND expires_at > now()`) para garantir codigo de uso unico
 - **Policies:** autorizacao baseada em roles (owner/editor)
 - **Resources:** transformam models em JSON com links HATEOAS
-- **Exceptions:** exceções de dominio (`InvitationException` e subclasses, `ItemVersionMismatchException`) traduzidas para status HTTP nos controllers
+- **Exceptions:** exceções de dominio (`InvitationException` e subclasses, `ItemVersionMismatchException`, `OwnerCannotLeaveException`, `InvalidPairingCodeException`) traduzidas para status HTTP nos controllers
 - **Route Model Binding escopado:** `{list}/{item}` e `{list}/{invitation}` usam `->scoped()`/`Route::scopeBindings()` para garantir que um recurso filho so resolve se pertencer ao pai informado na URL
