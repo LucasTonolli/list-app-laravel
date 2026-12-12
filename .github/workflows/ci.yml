@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Testes
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: intl, mbstring, pdo_sqlite, sqlite3
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Cache do Composer
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache/files
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      - name: Preparar .env
+        run: |
+          cp .env.example .env
+
+      - name: Instalar dependências PHP
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Gerar APP_KEY
+        run: php artisan key:generate
+
+      - name: Instalar dependências JS
+        run: npm ci --ignore-scripts
+
+      # As views usam @vite: os testes precisam do manifest gerado pelo build.
+      - name: Build dos assets
+        run: npm run build
+
+      - name: Testes
+        run: php artisan test --compact
+
+  pint:
+    name: Pint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          extensions: intl, mbstring
+          coverage: none
+
+      - name: Instalar dependências PHP
+        run: composer install --no-interaction --no-progress --prefer-dist --no-scripts
+
+      - name: Verificar formatação
+        run: vendor/bin/pint --test
