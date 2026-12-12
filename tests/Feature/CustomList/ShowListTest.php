@@ -16,7 +16,7 @@ describe('List Show', function (): void {
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'list' => ['uuid', 'title', 'items', 'shared_with_count', 'items_count']
+                'list' => ['uuid', 'title', 'items', 'shared_with_count', 'items_count'],
             ])
             ->assertJsonPath('list.uuid', $this->list->uuid);
     });
@@ -24,11 +24,11 @@ describe('List Show', function (): void {
     it('returns list with items count', function () {
         $this->list->items()->create([
             'name' => 'Item 1',
-            'custom_list_uuid' => $this->list->uuid
+            'custom_list_uuid' => $this->list->uuid,
         ]);
         $this->list->items()->create([
             'name' => 'Item 2',
-            'custom_list_uuid' => $this->list->uuid
+            'custom_list_uuid' => $this->list->uuid,
         ]);
 
         $response = $this->actingAs($this->user)

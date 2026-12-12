@@ -2,7 +2,6 @@
 
 use App\Models\CustomList;
 use App\Models\User;
-use Illuminate\Support\Facades\Log;
 
 describe('List Index', function (): void {
 
@@ -19,8 +18,8 @@ describe('List Index', function (): void {
             ->assertJsonCount(3, 'lists')
             ->assertJsonStructure([
                 'lists' => [
-                    '*' => ['uuid', 'title']
-                ]
+                    '*' => ['uuid', 'title'],
+                ],
             ]);
     });
 

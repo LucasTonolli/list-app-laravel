@@ -37,14 +37,10 @@ Route::prefix('v1')->group(function () {
             ->name('lists.items.bulkStore');
     });
 
-
     Route::apiResource('lists.items', App\Http\Controllers\V1\ListItemController::class)
         ->scoped(['item' => 'uuid'])
         ->only(['store', 'update', 'destroy'])
         ->middleware(['auth:sanctum', 'throttle:api']);
-
-
-
 
     Route::apiResource('lists', App\Http\Controllers\V1\CustomListController::class)
         ->middleware(['auth:sanctum', 'throttle:api']);

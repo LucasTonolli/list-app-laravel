@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\CustomList;
-use App\Models\ListInvitation;
 use App\Models\User;
 
 describe('List Invitation Show', function (): void {
@@ -14,7 +13,7 @@ describe('List Invitation Show', function (): void {
             'token' => 'test-token-12345',
             'max_uses' => 5,
             'uses' => 0,
-            'expires_at' => now()->addMinutes(5)
+            'expires_at' => now()->addMinutes(5),
         ]);
     });
 
@@ -23,7 +22,7 @@ describe('List Invitation Show', function (): void {
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'invitation' => ['uuid', 'max_uses', 'accept_url', 'expires_at']
+                'invitation' => ['uuid', 'max_uses', 'accept_url', 'expires_at'],
             ]);
     });
 

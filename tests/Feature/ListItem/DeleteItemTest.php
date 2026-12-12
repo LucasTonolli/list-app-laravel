@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\CustomList;
-use App\Models\ListItem;
 use App\Models\User;
 
 describe('List Item Delete', function (): void {
@@ -13,7 +12,7 @@ describe('List Item Delete', function (): void {
             'name' => 'Item to delete',
             'custom_list_uuid' => $this->list->uuid,
             'completed' => false,
-            'version' => 1
+            'version' => 1,
         ]);
     });
 
@@ -25,7 +24,7 @@ describe('List Item Delete', function (): void {
             ->assertJsonPath('deleted', true);
 
         $this->assertDatabaseMissing('list_items', [
-            'uuid' => $this->item->uuid
+            'uuid' => $this->item->uuid,
         ]);
     });
 
@@ -48,7 +47,7 @@ describe('List Item Delete', function (): void {
         $response->assertStatus(403);
 
         $this->assertDatabaseHas('list_items', [
-            'uuid' => $this->item->uuid
+            'uuid' => $this->item->uuid,
         ]);
     });
 

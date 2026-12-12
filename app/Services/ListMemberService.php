@@ -20,18 +20,18 @@ final class ListMemberService
     public function remove(CustomList $list, string $userUuid): void
     {
         if ($userUuid === $list->owner_uuid) {
-            throw new OwnerCannotLeaveException();
+            throw new OwnerCannotLeaveException;
         }
 
         if ($list->sharedWith()->detach($userUuid) === 0) {
-            throw (new ModelNotFoundException())->setModel(User::class, [$userUuid]);
+            throw (new ModelNotFoundException)->setModel(User::class, [$userUuid]);
         }
     }
 
     public function leave(CustomList $list, User $user): void
     {
         if ($user->uuid === $list->owner_uuid) {
-            throw new OwnerCannotLeaveException();
+            throw new OwnerCannotLeaveException;
         }
 
         $list->sharedWith()->detach($user->uuid);

@@ -14,13 +14,13 @@ describe('List Store', function (): void {
 
         $response->assertStatus(201)
             ->assertJsonStructure([
-                'list' => ['uuid', 'title']
+                'list' => ['uuid', 'title'],
             ])
             ->assertJsonPath('list.title', 'Minha Lista');
 
         $this->assertDatabaseHas('custom_lists', [
             'title' => 'Minha Lista',
-            'owner_uuid' => $this->user->uuid
+            'owner_uuid' => $this->user->uuid,
         ]);
     });
 

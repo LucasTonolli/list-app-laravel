@@ -13,18 +13,18 @@ describe('List Invitation Store', function (): void {
     it('allows the owner to create an invitation', function () {
         $response = $this->actingAs($this->owner)
             ->postJson("/api/v1/lists/{$this->list->uuid}/invitations", [
-                'max_uses' => 5
+                'max_uses' => 5,
             ]);
 
         $response->assertStatus(200)
             ->assertJsonStructure([
-                'invitation' => ['uuid', 'max_uses', 'share_url', 'expires_at']
+                'invitation' => ['uuid', 'max_uses', 'share_url', 'expires_at'],
             ])
             ->assertJsonPath('invitation.max_uses', 5);
 
         $this->assertDatabaseHas('list_invitations', [
             'custom_list_uuid' => $this->list->uuid,
-            'max_uses' => 5
+            'max_uses' => 5,
         ]);
     });
 
@@ -60,7 +60,7 @@ describe('List Invitation Store', function (): void {
 
         $response = $this->actingAs($stranger)
             ->postJson("/api/v1/lists/{$this->list->uuid}/invitations", [
-                'max_uses' => 1
+                'max_uses' => 1,
             ]);
 
         $response->assertStatus(403);
@@ -72,7 +72,7 @@ describe('List Invitation Store', function (): void {
 
         $response = $this->actingAs($editor)
             ->postJson("/api/v1/lists/{$this->list->uuid}/invitations", [
-                'max_uses' => 1
+                'max_uses' => 1,
             ]);
 
         $response->assertStatus(403);
@@ -81,7 +81,7 @@ describe('List Invitation Store', function (): void {
     it('rejects max_uses less than 1', function () {
         $response = $this->actingAs($this->owner)
             ->postJson("/api/v1/lists/{$this->list->uuid}/invitations", [
-                'max_uses' => 0
+                'max_uses' => 0,
             ]);
 
         $response->assertStatus(422)
@@ -91,7 +91,7 @@ describe('List Invitation Store', function (): void {
     it('rejects non-integer max_uses', function () {
         $response = $this->actingAs($this->owner)
             ->postJson("/api/v1/lists/{$this->list->uuid}/invitations", [
-                'max_uses' => 'five'
+                'max_uses' => 'five',
             ]);
 
         $response->assertStatus(422)

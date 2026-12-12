@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CustomList extends Model
 {
-    use HasUuids, HasFactory;
+    use HasFactory, HasUuids;
 
     protected $primaryKey = 'uuid';
 
@@ -20,7 +20,6 @@ class CustomList extends Model
         'title',
         'owner_uuid',
     ];
-
 
     public function owner(): BelongsTo
     {

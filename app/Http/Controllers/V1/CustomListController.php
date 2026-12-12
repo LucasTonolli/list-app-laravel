@@ -10,7 +10,6 @@ use App\Services\CustomListService;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 
-
 class CustomListController extends Controller
 {
     use AuthorizesRequests;
@@ -25,11 +24,11 @@ class CustomListController extends Controller
         ]);
 
         $lists = $service->getAll($request->user(), $validated['filter'] ?? null);
+
         return response()->json([
             'lists' => CustomListResource::collection($lists),
         ]);
     }
-
 
     /**
      * Store a newly created resource in storage.
@@ -69,6 +68,7 @@ class CustomListController extends Controller
         $this->authorize('update', $list);
 
         $service->update($list, $request->validated('title'));
+
         return response()->json([
             'list' => (new CustomListResource($list))->toArray($request),
         ]);

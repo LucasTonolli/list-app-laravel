@@ -18,7 +18,7 @@ class ListInvitation extends Model
         'token',
         'expires_at',
         'max_uses',
-        'uses'
+        'uses',
     ];
 
     public function list(): BelongsTo

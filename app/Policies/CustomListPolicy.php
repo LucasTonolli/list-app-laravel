@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\Models\CustomList;
 use App\Models\User;
 
-
 class CustomListPolicy
 {
     /**
