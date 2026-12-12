@@ -22,6 +22,13 @@ class ListItem extends Model
         'locked_at',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'completed' => 'boolean',
+        ];
+    }
+
     public function list(): BelongsTo
     {
         return $this->belongsTo(CustomList::class, 'custom_list_uuid');

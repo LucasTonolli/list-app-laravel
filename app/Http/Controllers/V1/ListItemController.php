@@ -56,6 +56,30 @@ class ListItemController extends Controller
         ]);
     }
 
+    public function uncheckAll(Request $request, CustomList $list, ListItemService $service)
+    {
+        $this->authorize('updateItems', $list);
+
+        $unchecked = $service->uncheckAll($list);
+
+        return response()->json([
+            'unchecked' => $unchecked,
+            'items' => ListItemResource::collection($list->items()->get())->toArray($request),
+        ]);
+    }
+
+    public function destroyCompleted(Request $request, CustomList $list, ListItemService $service)
+    {
+        $this->authorize('updateItems', $list);
+
+        $deleted = $service->deleteCompleted($list);
+
+        return response()->json([
+            'deleted' => $deleted,
+            'items' => ListItemResource::collection($list->items()->get())->toArray($request),
+        ]);
+    }
+
     /**
      * Update the specified resource in storage.
      */
