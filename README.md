@@ -135,6 +135,8 @@ Remover membro e sair retornam `204`. O dono nao pode sair nem ser removido (`40
 | PATCH | `/api/v1/lists/{list}/items/{item}` | Atualizar item | Sim |
 | DELETE | `/api/v1/lists/{list}/items/{item}` | Deletar item | Sim |
 | PATCH | `/api/v1/lists/{list}/items/{item}/toggle` | Alternar conclusao | Sim |
+| POST | `/api/v1/lists/{list}/items/uncheck-all` | Desmarcar todos os itens concluidos | Sim |
+| DELETE | `/api/v1/lists/{list}/items/completed` | Apagar todos os itens concluidos | Sim |
 
 **Body (POST):**
 ```json
@@ -150,6 +152,18 @@ Remover membro e sair retornam `204`. O dono nao pode sair nem ser removido (`40
 ```json
 { "name": "Comprar leite desnatado", "description": "Marca X", "version": 1 }
 ```
+
+**Reaproveitar a lista:** para listas que se repetem (como a compra da semana), as acoes em massa evitam recriar a lista do zero. As duas respondem `200` com a quantidade afetada e o estado completo dos itens depois da operacao, para o front substituir o estado local sem uma nova chamada.
+
+```json
+// POST /api/v1/lists/{list}/items/uncheck-all
+{ "unchecked": 2, "items": [ /* todos os itens da lista */ ] }
+
+// DELETE /api/v1/lists/{list}/items/completed
+{ "deleted": 2, "items": [ /* itens restantes */ ] }
+```
+
+`uncheck-all` incrementa a `version` dos itens que desmarcou, como o `toggle`. Quem estiver com a versao antiga recebe `409` ao editar.
 
 ### Convites
 
@@ -227,6 +241,7 @@ Itens possuem um campo `version` que incrementa a cada atualizacao. O cliente de
 | Atualizar titulo | Sim | Nao |
 | Deletar lista | Sim | Nao |
 | Gerenciar itens | Sim | Sim |
+| Desmarcar todos / apagar concluidos | Sim | Sim |
 | Criar, listar e revogar convites | Sim | Nao |
 | Ver membros | Sim | Sim |
 | Remover membros | Sim | Nao |
