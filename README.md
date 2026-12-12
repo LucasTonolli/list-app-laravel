@@ -46,7 +46,7 @@ Todas as rotas de recurso abaixo vivem sob o prefixo `/api/v1`.
 
 | Metodo | Rota | Descricao | Auth |
 |--------|------|-----------|------|
-| GET | `/api/v1/lists` | Listar listas | Sim |
+| GET | `/api/v1/lists` | Listar listas (`?filter=owned\|shared` opcional) | Sim |
 | POST | `/api/v1/lists` | Criar lista | Sim |
 | GET | `/api/v1/lists/{uuid}` | Ver lista com itens | Sim |
 | PATCH | `/api/v1/lists/{uuid}` | Atualizar titulo | Sim |
@@ -56,6 +56,31 @@ Todas as rotas de recurso abaixo vivem sob o prefixo `/api/v1`.
 ```json
 { "title": "Minha lista" }
 ```
+
+No index, cada lista traz `role` (`owner` ou `editor`) com o papel do usuario autenticado. `filter=owned` retorna so as listas do usuario, `filter=shared` so as compartilhadas com ele. Valor invalido retorna `422`.
+
+### Membros
+
+| Metodo | Rota | Descricao | Auth |
+|--------|------|-----------|------|
+| GET | `/api/v1/lists/{list}/members` | Listar membros da lista | Sim |
+| DELETE | `/api/v1/lists/{list}/members/{user}` | Remover membro (somente dono) | Sim |
+| POST | `/api/v1/lists/{list}/leave` | Sair de uma lista compartilhada | Sim |
+
+```json
+// GET /api/v1/lists/{list}/members
+// Response 200
+{
+    "members": [
+        { "uuid": "019c...", "role": "owner", "is_owner": true, "joined_at": "2026-02-03T16:23:31Z" },
+        { "uuid": "019d...", "role": "editor", "is_owner": false, "joined_at": "2026-02-04T10:00:00Z" }
+    ]
+}
+```
+
+Remover membro e sair retornam `204`. O dono nao pode sair nem ser removido (`409`): para encerrar o compartilhamento, ele deve excluir a lista. Remover um usuario que nao e membro retorna `404`.
+
+> Remover um membro nao revoga os convites: se ainda houver um convite ativo, ele pode entrar de novo. Revogue os convites (abaixo) se precisar.
 
 ### Itens
 
@@ -86,9 +111,15 @@ Todas as rotas de recurso abaixo vivem sob o prefixo `/api/v1`.
 
 | Metodo | Rota | Descricao | Auth |
 |--------|------|-----------|------|
+| GET | `/api/v1/lists/{list}/invitations` | Listar convites ativos (somente dono) | Sim |
 | POST | `/api/v1/lists/{list}/invitations` | Criar convite | Sim |
 | GET | `/api/v1/lists/{list}/invitations/{token}` | Ver convite | Nao |
 | POST | `/api/v1/lists/{list}/invitations/{token}/accept` | Aceitar convite | Sim |
+| DELETE | `/api/v1/lists/{list}/invitations/{token}` | Revogar convite (somente dono) | Sim |
+
+**Listar convites:** retorna so os convites nao expirados e com usos disponiveis, no mesmo formato da criacao (com `token`, `uses` e `share_url`).
+
+**Revogar convite:** retorna `204`. Depois disso, o token passa a responder `404`.
 
 **Criar convite:**
 ```json
@@ -152,7 +183,10 @@ Itens possuem um campo `version` que incrementa a cada atualizacao. O cliente de
 | Atualizar titulo | Sim | Nao |
 | Deletar lista | Sim | Nao |
 | Gerenciar itens | Sim | Sim |
-| Criar convites | Sim | Nao |
+| Criar, listar e revogar convites | Sim | Nao |
+| Ver membros | Sim | Sim |
+| Remover membros | Sim | Nao |
+| Sair da lista | Nao | Sim |
 
 ## Rate Limiting
 
