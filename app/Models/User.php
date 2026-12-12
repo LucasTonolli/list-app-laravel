@@ -18,7 +18,9 @@ class User extends Authenticatable
 
     protected $primaryKey = 'uuid';
 
-    protected $fillable = [];
+    protected $fillable = [
+        'display_name',
+    ];
 
     public function ownedLists(): HasMany
     {

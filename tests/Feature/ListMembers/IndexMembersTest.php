@@ -6,7 +6,7 @@ use App\Models\User;
 describe('List Members Index', function (): void {
 
     beforeEach(function () {
-        $this->owner = User::factory()->create();
+        $this->owner = User::factory()->create(['display_name' => 'Mãe']);
         $this->editor = User::factory()->create();
         $this->list = CustomList::factory()->create(['owner_uuid' => $this->owner->uuid]);
         $this->list->sharedWith()->attach($this->editor->uuid, ['role' => 'editor']);
@@ -18,10 +18,12 @@ describe('List Members Index', function (): void {
 
         $response->assertStatus(200)
             ->assertJsonCount(2, 'members')
-            ->assertJsonStructure(['members' => ['*' => ['uuid', 'role', 'is_owner', 'joined_at']]]);
+            ->assertJsonStructure(['members' => ['*' => ['uuid', 'display_name', 'role', 'is_owner', 'joined_at']]]);
 
         $members = collect($response->json('members'))->keyBy('uuid');
         expect($members[$this->owner->uuid]['role'])->toBe('owner')
+            ->and($members[$this->owner->uuid]['display_name'])->toBe('Mãe')
+            ->and($members[$this->editor->uuid]['display_name'])->toBeNull()
             ->and($members[$this->owner->uuid]['is_owner'])->toBeTrue()
             ->and($members[$this->editor->uuid]['role'])->toBe('editor')
             ->and($members[$this->editor->uuid]['is_owner'])->toBeFalse()

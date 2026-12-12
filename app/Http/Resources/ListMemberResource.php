@@ -17,6 +17,7 @@ class ListMemberResource extends JsonResource
     {
         return [
             'uuid' => $this->uuid,
+            'display_name' => $this->display_name,
             'role' => $this->pivot->role,
             'is_owner' => $this->pivot->role === Roles::Owner,
             'joined_at' => $this->pivot->created_at,

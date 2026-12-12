@@ -8,11 +8,21 @@ use App\Models\User;
 
 final class IdentityService
 {
-    public function register(): string
+    public function register(?string $displayName = null): string
     {
-        $user = User::create();
-        $token = $user->createToken('token')->plainTextToken;
+        $user = User::create([
+            'display_name' => $displayName,
+        ]);
 
-        return $token;
+        return $user->createToken('token')->plainTextToken;
+    }
+
+    public function updateDisplayName(User $user, ?string $displayName): User
+    {
+        $user->update([
+            'display_name' => $displayName,
+        ]);
+
+        return $user;
     }
 }

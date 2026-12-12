@@ -28,6 +28,9 @@ POST /api/v1/identities
 ```
 
 ```json
+// Body opcional
+{ "display_name": "Mae" }
+// Response 200
 { "token": "1|abc123..." }
 ```
 
@@ -43,8 +46,22 @@ Todas as rotas de recurso abaixo vivem sob o prefixo `/api/v1`.
 |--------|------|-----------|------|
 | POST | `/api/v1/identities` | Criar usuario | Nao |
 | GET | `/api/user` | Ver usuario autenticado | Sim |
+| PATCH | `/api/v1/me` | Definir, trocar ou remover o apelido | Sim |
 | POST | `/api/v1/identities/pairing-codes` | Gerar codigo para parear outro aparelho | Sim |
 | POST | `/api/v1/identities/pair` | Trocar o codigo por um token da mesma identidade | Nao |
+
+### Apelido
+
+Cada identidade pode ter um apelido (`display_name`) opcional, de 1 a 40 caracteres, que aparece na lista de membros. Ele nao precisa ser unico. Pode ser informado no cadastro e alterado depois:
+
+```json
+// PATCH /api/v1/me
+{ "display_name": "Pai" }
+// Response 200
+{ "user": { "uuid": "019c...", "display_name": "Pai" } }
+```
+
+O campo `display_name` e obrigatorio no body. Envie `null` (ou uma string vazia) para remover o apelido. Espacos nas pontas sao removidos, e mais de 40 caracteres retorna `422`. `GET /api/user` tambem retorna o `display_name`.
 
 ### Parear aparelhos
 
@@ -99,8 +116,8 @@ No index, cada lista traz `role` (`owner` ou `editor`) com o papel do usuario au
 // Response 200
 {
     "members": [
-        { "uuid": "019c...", "role": "owner", "is_owner": true, "joined_at": "2026-02-03T16:23:31Z" },
-        { "uuid": "019d...", "role": "editor", "is_owner": false, "joined_at": "2026-02-04T10:00:00Z" }
+        { "uuid": "019c...", "display_name": "Mae", "role": "owner", "is_owner": true, "joined_at": "2026-02-03T16:23:31Z" },
+        { "uuid": "019d...", "display_name": null, "role": "editor", "is_owner": false, "joined_at": "2026-02-04T10:00:00Z" }
     ]
 }
 ```

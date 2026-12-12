@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\User;
+
 describe('Identity Registration', function (): void {
 
     it('creates an anonymous user and returns a token', function () {
@@ -23,5 +25,39 @@ describe('Identity Registration', function (): void {
         expect($response1->json('token'))->not->toBe($response2->json('token'));
 
         $this->assertDatabaseCount('users', 2);
+    });
+    it('stores the optional display name', function () {
+        $this->postJson('/api/v1/identities', ['display_name' => 'Mãe'])
+            ->assertStatus(200);
+
+        $this->assertDatabaseHas('users', ['display_name' => 'Mãe']);
+    });
+
+    it('leaves the display name null when not informed', function () {
+        $this->postJson('/api/v1/identities')->assertStatus(200);
+
+        expect(User::first()->display_name)->toBeNull();
+    });
+
+    it('treats a blank display name as no display name', function () {
+        $this->postJson('/api/v1/identities', ['display_name' => '   '])
+            ->assertStatus(200);
+
+        expect(User::first()->display_name)->toBeNull();
+    });
+
+    it('trims the display name', function () {
+        $this->postJson('/api/v1/identities', ['display_name' => '  Lucas  '])
+            ->assertStatus(200);
+
+        expect(User::first()->display_name)->toBe('Lucas');
+    });
+
+    it('rejects a display name longer than 40 characters', function () {
+        $this->postJson('/api/v1/identities', ['display_name' => str_repeat('a', 41)])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['display_name']);
+
+        $this->assertDatabaseCount('users', 0);
     });
 });
