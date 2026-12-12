@@ -37,5 +37,14 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('identities', function (Request $request) {
             return Limit::perMinute(5)->by($request->ip());
         });
+
+        RateLimiter::for('pairing_codes', function (Request $request) {
+            return Limit::perMinute(5)->by($request->user()->uuid);
+        });
+
+        // Público e o único caminho para adivinhar um código: limite baixo por IP.
+        RateLimiter::for('pair', function (Request $request) {
+            return Limit::perMinute(5)->by($request->ip());
+        });
     }
 }

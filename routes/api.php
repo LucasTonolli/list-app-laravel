@@ -48,4 +48,12 @@ Route::prefix('v1')->group(function () {
     Route::post('/identities', App\Http\Controllers\V1\IdentityController::class)
         ->middleware('throttle:identities')
         ->name('identities.store');
+
+    Route::post('/identities/pairing-codes', [App\Http\Controllers\V1\PairingController::class, 'store'])
+        ->middleware(['auth:sanctum', 'throttle:pairing_codes'])
+        ->name('identities.pairing-codes.store');
+
+    Route::post('/identities/pair', [App\Http\Controllers\V1\PairingController::class, 'pair'])
+        ->middleware('throttle:pair')
+        ->name('identities.pair');
 });
