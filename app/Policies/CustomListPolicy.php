@@ -58,6 +58,21 @@ class CustomListPolicy
         return $customList->owner_uuid === $user->uuid;
     }
 
+    public function viewMembers(User $user, CustomList $customList): bool
+    {
+        return $this->isCustomListMember($user, $customList);
+    }
+
+    public function manageMembers(User $user, CustomList $customList): bool
+    {
+        return $customList->owner_uuid === $user->uuid;
+    }
+
+    public function leave(User $user, CustomList $customList): bool
+    {
+        return $this->isCustomListMember($user, $customList);
+    }
+
     /**
      * Determine whether the user can restore the model.
      */
