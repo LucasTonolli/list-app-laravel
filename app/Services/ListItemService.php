@@ -51,6 +51,22 @@ final class ListItemService
         ]);
     }
 
+    /**
+     * Volta todos os itens concluídos para pendente em um único UPDATE.
+     * Incrementa a versão só dos afetados, como toggle(), para manter o optimistic locking.
+     */
+    public function uncheckAll(CustomList $list): int
+    {
+        return $list->items()
+            ->where('completed', true)
+            ->increment('version', 1, ['completed' => false]);
+    }
+
+    public function deleteCompleted(CustomList $list): int
+    {
+        return $list->items()->where('completed', true)->delete();
+    }
+
     public function delete(ListItem $item): bool
     {
         return (bool) $item->delete();

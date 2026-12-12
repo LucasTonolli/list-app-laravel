@@ -35,6 +35,15 @@ Route::prefix('v1')->group(function () {
         Route::post('lists/{list}/items/bulk', [App\Http\Controllers\V1\ListItemController::class, 'bulkStore'])
             ->middleware(['auth:sanctum', 'throttle:api'])
             ->name('lists.items.bulkStore');
+
+        Route::post('lists/{list}/items/uncheck-all', [App\Http\Controllers\V1\ListItemController::class, 'uncheckAll'])
+            ->middleware(['auth:sanctum', 'throttle:api'])
+            ->name('lists.items.uncheckAll');
+
+        // Precisa vir antes do apiResource('lists.items'): senão "completed" seria lido como {item}.
+        Route::delete('lists/{list}/items/completed', [App\Http\Controllers\V1\ListItemController::class, 'destroyCompleted'])
+            ->middleware(['auth:sanctum', 'throttle:api'])
+            ->name('lists.items.destroyCompleted');
     });
 
     Route::apiResource('lists.items', App\Http\Controllers\V1\ListItemController::class)
