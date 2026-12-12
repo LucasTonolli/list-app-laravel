@@ -59,6 +59,51 @@ describe('List Index', function (): void {
             ->assertJsonCount(1, 'lists');
     });
 
+    it('includes the user role in each list', function () {
+        $owned = CustomList::factory()->create(['owner_uuid' => $this->user->uuid]);
+
+        $owner = User::factory()->create();
+        $shared = CustomList::factory()->create(['owner_uuid' => $owner->uuid]);
+        $shared->sharedWith()->attach($this->user->uuid, ['role' => 'editor']);
+
+        $response = $this->actingAs($this->user)->getJson('/api/v1/lists');
+
+        $lists = collect($response->json('lists'))->keyBy('uuid');
+        expect($lists[$owned->uuid]['role'])->toBe('owner')
+            ->and($lists[$shared->uuid]['role'])->toBe('editor');
+    });
+
+    it('filters owned lists', function () {
+        $owned = CustomList::factory()->create(['owner_uuid' => $this->user->uuid]);
+
+        $owner = User::factory()->create();
+        $shared = CustomList::factory()->create(['owner_uuid' => $owner->uuid]);
+        $shared->sharedWith()->attach($this->user->uuid, ['role' => 'editor']);
+
+        $this->actingAs($this->user)->getJson('/api/v1/lists?filter=owned')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'lists')
+            ->assertJsonPath('lists.0.uuid', $owned->uuid);
+    });
+
+    it('filters shared lists', function () {
+        CustomList::factory()->create(['owner_uuid' => $this->user->uuid]);
+
+        $owner = User::factory()->create();
+        $shared = CustomList::factory()->create(['owner_uuid' => $owner->uuid]);
+        $shared->sharedWith()->attach($this->user->uuid, ['role' => 'editor']);
+
+        $this->actingAs($this->user)->getJson('/api/v1/lists?filter=shared')
+            ->assertStatus(200)
+            ->assertJsonCount(1, 'lists')
+            ->assertJsonPath('lists.0.uuid', $shared->uuid);
+    });
+
+    it('rejects an invalid filter', function () {
+        $this->actingAs($this->user)->getJson('/api/v1/lists?filter=foo')
+            ->assertStatus(422);
+    });
+
     it('requires authentication', function () {
         $response = $this->getJson('/api/v1/lists');
 

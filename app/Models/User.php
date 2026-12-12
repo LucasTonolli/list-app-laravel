@@ -32,6 +32,6 @@ class User extends Authenticatable
 
     public function lists(): BelongsToMany
     {
-        return $this->belongsToMany(CustomList::class)->using(CustomListUser::class);
+        return $this->belongsToMany(CustomList::class)->using(CustomListUser::class)->withPivot('role')->withTimestamps();
     }
 }

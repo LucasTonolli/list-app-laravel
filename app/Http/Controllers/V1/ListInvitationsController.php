@@ -23,11 +23,30 @@ class ListInvitationsController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('auth:sanctum', only: ['store', 'accept']),
-            new Middleware('throttle:api', only: ['accept']),
+            new Middleware('auth:sanctum', only: ['index', 'store', 'destroy', 'accept']),
+            new Middleware('throttle:api', only: ['index', 'destroy', 'accept']),
             new Middleware('throttle:invitations', only: ['store']),
         ];
     }
+
+    public function index(Request $request, CustomList $list, ListInvitationService $service)
+    {
+        $this->authorize('shareList', $list);
+
+        return response()->json([
+            'invitations' => ListInvitationCreatedResource::collection($service->getActive($list)),
+        ]);
+    }
+
+    public function destroy(CustomList $list, ListInvitation $invitation, ListInvitationService $service)
+    {
+        $this->authorize('shareList', $list);
+
+        $service->revoke($invitation);
+
+        return response()->json(status: 204);
+    }
+
     public function store(StoreListInvitationRequest $request, CustomList $list, ListInvitationService $service)
     {
         $this->authorize('shareList', $list);

@@ -14,6 +14,7 @@ use App\Models\CustomList;
 use App\Models\ListInvitation;
 use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 final class ListInvitationService
@@ -27,6 +28,20 @@ final class ListInvitationService
                 'expires_at' => now()->addMinutes($minutesForExpire ?? 5)
             ]);
         });
+    }
+
+    public function getActive(CustomList $list): Collection
+    {
+        return $list->invitations()
+            ->where('expires_at', '>', now())
+            ->whereColumn('uses', '<', 'max_uses')
+            ->latest()
+            ->get();
+    }
+
+    public function revoke(ListInvitation $invitation): void
+    {
+        $invitation->delete();
     }
 
     public function accept(CustomList $list, User $user, ListInvitation $invitation): bool

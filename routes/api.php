@@ -10,7 +10,18 @@ Route::get('/user', function (Request $request) {
 Route::prefix('v1')->group(function () {
     Route::apiResource('lists.invitations', App\Http\Controllers\V1\ListInvitationsController::class)
         ->scoped(['invitation' => 'token'])
-        ->only(['store', 'show']);
+        ->only(['index', 'store', 'show', 'destroy']);
+
+    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+        Route::get('lists/{list}/members', [App\Http\Controllers\V1\ListMemberController::class, 'index'])
+            ->name('lists.members.index');
+
+        Route::delete('lists/{list}/members/{member}', [App\Http\Controllers\V1\ListMemberController::class, 'destroy'])
+            ->name('lists.members.destroy');
+
+        Route::post('lists/{list}/leave', [App\Http\Controllers\V1\ListMemberController::class, 'leave'])
+            ->name('lists.leave');
+    });
 
     Route::scopeBindings()->group(function () {
         Route::post('lists/{list}/invitations/{invitation:token}/accept', [App\Http\Controllers\V1\ListInvitationsController::class, 'accept'])

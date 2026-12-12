@@ -34,9 +34,19 @@ final class CustomListService
         return CustomList::with(['items', 'sharedWith'])->findOrFail($id);
     }
 
-    public function getAll(User $user): Collection
+    public function getAll(User $user, ?string $filter = null): Collection
     {
-        return $user->lists()->withCount(['items', 'sharedWith'])->get();
+        // BelongsToMany não é Conditionable: when() seria repassado ao Eloquent Builder
+        // e wherePivot() deixaria de existir dentro do closure. Por isso o if explícito.
+        $query = $user->lists();
+
+        if ($filter === 'owned') {
+            $query->wherePivot('role', Roles::Owner);
+        } elseif ($filter === 'shared') {
+            $query->wherePivot('role', Roles::Editor);
+        }
+
+        return $query->withCount(['items', 'sharedWith'])->get();
     }
 
     public function delete(CustomList $list): bool

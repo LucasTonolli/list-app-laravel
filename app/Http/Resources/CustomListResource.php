@@ -18,6 +18,7 @@ class CustomListResource extends JsonResource
         $properties =  [
             'uuid' => $this->uuid,
             'title' => $this->title,
+            'role' => $this->whenPivotLoaded('custom_list_user', fn () => $this->pivot->role),
             'items_count' => $this->whenCounted('items'),
             'shared_with_count' => $this->whenCounted('shared_with'),
             'created_at' => $this->created_at,

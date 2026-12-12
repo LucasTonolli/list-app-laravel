@@ -20,7 +20,11 @@ class CustomListController extends Controller
      */
     public function index(Request $request, CustomListService $service)
     {
-        $lists = $service->getAll($request->user());
+        $validated = $request->validate([
+            'filter' => ['nullable', 'in:owned,shared'],
+        ]);
+
+        $lists = $service->getAll($request->user(), $validated['filter'] ?? null);
         return response()->json([
             'lists' => CustomListResource::collection($lists),
         ]);
