@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\DB;
 
 final class ListItemService
 {
-
     public function add(CustomList $list, string $name, ?string $description = null): ListItem
     {
         return DB::transaction(function () use ($list, $name, $description) {
@@ -32,9 +31,9 @@ final class ListItemService
 
             $data = collect($items)->map(function ($itemData) {
                 return [
-                    'name'      => $itemData['name'],
+                    'name' => $itemData['name'],
                     'completed' => false,
-                    'version'   => 1,
+                    'version' => 1,
                 ];
             })->toArray();
 
@@ -47,7 +46,7 @@ final class ListItemService
     public function toggle(ListItem $item): bool
     {
         return (bool) $item->update([
-            'completed' => !$item->completed,
+            'completed' => ! $item->completed,
             'version' => $item->version + 1,
         ]);
     }
@@ -57,7 +56,7 @@ final class ListItemService
         return (bool) $item->delete();
     }
 
-    public function update(ListItem $item, string $name, ?string $description = null, int $version): bool
+    public function update(ListItem $item, string $name, ?string $description, int $version): bool
     {
         $updated = ListItem::where('uuid', $item->uuid)
             ->where('version', $version)
@@ -66,7 +65,7 @@ final class ListItemService
                 'description' => $description,
                 'version' => $version + 1,
             ]);
-        if (!$updated) {
+        if (! $updated) {
             throw new \App\Exceptions\ItemVersionMismatchException('Item version mismatch', 409);
         }
 

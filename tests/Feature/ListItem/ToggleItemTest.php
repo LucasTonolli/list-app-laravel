@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\CustomList;
-use App\Models\ListItem;
 use App\Models\User;
 
 describe('List Item Toggle', function (): void {
@@ -13,7 +12,7 @@ describe('List Item Toggle', function (): void {
             'name' => 'Task to toggle',
             'custom_list_uuid' => $this->list->uuid,
             'completed' => false,
-            'version' => 1
+            'version' => 1,
         ]);
     });
 
@@ -27,7 +26,7 @@ describe('List Item Toggle', function (): void {
 
         $this->assertDatabaseHas('list_items', [
             'uuid' => $this->item->uuid,
-            'completed' => true
+            'completed' => true,
         ]);
     });
 
@@ -42,7 +41,7 @@ describe('List Item Toggle', function (): void {
 
         $this->assertDatabaseHas('list_items', [
             'uuid' => $this->item->uuid,
-            'completed' => false
+            'completed' => false,
         ]);
     });
 

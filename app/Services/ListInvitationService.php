@@ -25,7 +25,7 @@ final class ListInvitationService
             return $list->invitations()->create([
                 'token' => bin2hex(random_bytes(16)),
                 'max_uses' => $maxUses ?? 1,
-                'expires_at' => now()->addMinutes($minutesForExpire ?? 5)
+                'expires_at' => now()->addMinutes($minutesForExpire ?? 5),
             ]);
         });
     }
@@ -47,33 +47,33 @@ final class ListInvitationService
     public function accept(CustomList $list, User $user, ListInvitation $invitation): bool
     {
         if ($user->uuid === $list->owner_uuid) {
-            throw new OwnerAcceptException();
+            throw new OwnerAcceptException;
         }
 
         if ($invitation->max_uses === $invitation->uses) {
-            throw new InvitationMaxUseException();
+            throw new InvitationMaxUseException;
         }
 
         if ($invitation->expires_at < now()) {
-            throw new InvitationExpiredException();
+            throw new InvitationExpiredException;
         }
 
         if ($list->sharedWith()->where('user_uuid', $user->uuid)->exists()) {
-            throw new AlreadySharedException();
+            throw new AlreadySharedException;
         }
 
         return (bool) DB::transaction(function () use ($list, $user, $invitation) {
 
             if ($invitation->custom_list_uuid !== $list->uuid) {
-                throw new InvalidInvitationException();
+                throw new InvalidInvitationException;
             }
 
             $affected = ListInvitation::where('uuid', $invitation->uuid)
                 ->where('uses', '<', $invitation->max_uses)
                 ->increment('uses');
 
-            if (!$affected) {
-                throw new InvitationMaxUseException();
+            if (! $affected) {
+                throw new InvitationMaxUseException;
             }
 
             try {
@@ -82,7 +82,7 @@ final class ListInvitationService
                     ['role' => Roles::Editor]
                 );
             } catch (UniqueConstraintViolationException) {
-                throw new AlreadySharedException();
+                throw new AlreadySharedException;
             }
 
             return true;

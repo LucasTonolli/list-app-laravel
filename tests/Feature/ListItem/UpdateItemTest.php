@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\CustomList;
-use App\Models\ListItem;
 use App\Models\User;
 
 describe('List Item Update', function (): void {
@@ -14,7 +13,7 @@ describe('List Item Update', function (): void {
             'description' => 'Original description',
             'custom_list_uuid' => $this->list->uuid,
             'completed' => false,
-            'version' => 1
+            'version' => 1,
         ]);
     });
 
@@ -23,7 +22,7 @@ describe('List Item Update', function (): void {
             ->patchJson("/api/v1/lists/{$this->list->uuid}/items/{$this->item->uuid}", [
                 'name' => 'Updated name',
                 'description' => 'Updated description',
-                'version' => 1
+                'version' => 1,
             ]);
 
         $response->assertStatus(200)
@@ -33,7 +32,7 @@ describe('List Item Update', function (): void {
         $this->assertDatabaseHas('list_items', [
             'uuid' => $this->item->uuid,
             'name' => 'Updated name',
-            'version' => 2
+            'version' => 2,
         ]);
     });
 
@@ -44,7 +43,7 @@ describe('List Item Update', function (): void {
         $response = $this->actingAs($editor)
             ->patchJson("/api/v1/lists/{$this->list->uuid}/items/{$this->item->uuid}", [
                 'name' => 'Editor update',
-                'version' => 1
+                'version' => 1,
             ]);
 
         $response->assertStatus(200);
@@ -54,7 +53,7 @@ describe('List Item Update', function (): void {
         $response = $this->actingAs($this->owner)
             ->patchJson("/api/v1/lists/{$this->list->uuid}/items/{$this->item->uuid}", [
                 'name' => 'Outdated update',
-                'version' => 99
+                'version' => 99,
             ]);
 
         $response->assertStatus(409);
@@ -62,7 +61,7 @@ describe('List Item Update', function (): void {
         $this->assertDatabaseHas('list_items', [
             'uuid' => $this->item->uuid,
             'name' => 'Original name',
-            'version' => 1
+            'version' => 1,
         ]);
     });
 
@@ -72,7 +71,7 @@ describe('List Item Update', function (): void {
         $response = $this->actingAs($stranger)
             ->patchJson("/api/v1/lists/{$this->list->uuid}/items/{$this->item->uuid}", [
                 'name' => 'Hacked',
-                'version' => 1
+                'version' => 1,
             ]);
 
         $response->assertStatus(403);
@@ -84,7 +83,7 @@ describe('List Item Update', function (): void {
         $response = $this->actingAs($this->owner)
             ->patchJson("/api/v1/lists/{$otherList->uuid}/items/{$this->item->uuid}", [
                 'name' => 'Wrong list',
-                'version' => 1
+                'version' => 1,
             ]);
 
         $response->assertStatus(404);
@@ -93,7 +92,7 @@ describe('List Item Update', function (): void {
     it('requires name to be provided', function () {
         $response = $this->actingAs($this->owner)
             ->patchJson("/api/v1/lists/{$this->list->uuid}/items/{$this->item->uuid}", [
-                'version' => 1
+                'version' => 1,
             ]);
 
         $response->assertStatus(422)
@@ -103,7 +102,7 @@ describe('List Item Update', function (): void {
     it('requires version to be provided', function () {
         $response = $this->actingAs($this->owner)
             ->patchJson("/api/v1/lists/{$this->list->uuid}/items/{$this->item->uuid}", [
-                'name' => 'Updated'
+                'name' => 'Updated',
             ]);
 
         $response->assertStatus(422)
@@ -113,7 +112,7 @@ describe('List Item Update', function (): void {
     it('requires authentication', function () {
         $response = $this->patchJson("/api/v1/lists/{$this->list->uuid}/items/{$this->item->uuid}", [
             'name' => 'Test',
-            'version' => 1
+            'version' => 1,
         ]);
 
         $response->assertStatus(401);

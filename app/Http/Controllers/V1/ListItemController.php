@@ -4,10 +4,10 @@ namespace App\Http\Controllers\V1;
 
 use App\Exceptions\ItemVersionMismatchException;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\BulkStoreListItemRequest;
 use App\Http\Requests\StoreListItemRequest;
 use App\Http\Requests\UpdateListItemRequest;
 use App\Http\Resources\ListItemResource;
-use App\Http\Requests\BulkStoreListItemRequest;
 use App\Models\CustomList;
 use App\Models\ListItem;
 use App\Services\ListItemService;
@@ -52,7 +52,7 @@ class ListItemController extends Controller
 
         return response()->json([
             'item' => (new ListItemResource($item))->toArray($request),
-            'toggle' => $toggle
+            'toggle' => $toggle,
         ]);
     }
 
@@ -67,15 +67,17 @@ class ListItemController extends Controller
             $updated = $service->update($item, $request->validated('name'), $request->validated('description'), $request->validated('version'));
         } catch (ItemVersionMismatchException $e) {
             Log::error($e);
+
             return response()->json(['message' => 'A versão do item está errada.'], 409);
         } catch (\Exception $e) {
             Log::error($e);
+
             return response()->json(['message' => 'Ocorreu um erro ao atualizar o item.'], 500);
         }
 
         return response()->json([
             'item' => (new ListItemResource($item))->toArray($request),
-            'updated' => $updated
+            'updated' => $updated,
         ]);
     }
 
@@ -90,7 +92,7 @@ class ListItemController extends Controller
 
         return response()->json([
             'item' => (new ListItemResource($item))->toArray($request),
-            'deleted' => $deleted
+            'deleted' => $deleted,
         ]);
     }
 }

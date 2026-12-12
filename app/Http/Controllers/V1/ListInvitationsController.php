@@ -5,8 +5,8 @@ namespace App\Http\Controllers\V1;
 use App\Exceptions\InvitationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreListInvitationRequest;
-use App\Http\Resources\ListInvitationResource;
 use App\Http\Resources\ListInvitationCreatedResource;
+use App\Http\Resources\ListInvitationResource;
 use App\Models\CustomList;
 use App\Models\ListInvitation;
 use App\Services\ListInvitationService;
@@ -54,7 +54,7 @@ class ListInvitationsController extends Controller implements HasMiddleware
         $invitation = $service->create($list, $request->validated('max_uses'), $request->validated('expires_in_minutes'));
 
         return response()->json(data: [
-            'invitation' => new ListInvitationCreatedResource($invitation)->toArray($request)
+            'invitation' => new ListInvitationCreatedResource($invitation)->toArray($request),
         ]);
     }
 
@@ -81,6 +81,7 @@ class ListInvitationsController extends Controller implements HasMiddleware
             return response()->json(['message' => $e->getMessage()], 409);
         } catch (\Exception $e) {
             Log::error($e);
+
             return response()->json(['message' => 'Ocorreu um erro ao aceitar o convite.'], 500);
         }
     }

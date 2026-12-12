@@ -14,12 +14,12 @@ describe('List Item Store', function (): void {
         $response = $this->actingAs($this->owner)
             ->postJson("/api/v1/lists/{$this->list->uuid}/items", [
                 'name' => 'Buy milk',
-                'description' => 'From the grocery store'
+                'description' => 'From the grocery store',
             ]);
 
         $response->assertStatus(201)
             ->assertJsonStructure([
-                'item' => ['uuid', 'name', 'description', 'completed', 'version']
+                'item' => ['uuid', 'name', 'description', 'completed', 'version'],
             ])
             ->assertJsonPath('item.name', 'Buy milk')
             ->assertJsonPath('item.completed', false)
@@ -27,7 +27,7 @@ describe('List Item Store', function (): void {
 
         $this->assertDatabaseHas('list_items', [
             'name' => 'Buy milk',
-            'custom_list_uuid' => $this->list->uuid
+            'custom_list_uuid' => $this->list->uuid,
         ]);
     });
 
@@ -37,7 +37,7 @@ describe('List Item Store', function (): void {
 
         $response = $this->actingAs($editor)
             ->postJson("/api/v1/lists/{$this->list->uuid}/items", [
-                'name' => 'Editor item'
+                'name' => 'Editor item',
             ]);
 
         $response->assertStatus(201);
@@ -48,7 +48,7 @@ describe('List Item Store', function (): void {
 
         $response = $this->actingAs($stranger)
             ->postJson("/api/v1/lists/{$this->list->uuid}/items", [
-                'name' => 'Hacked item'
+                'name' => 'Hacked item',
             ]);
 
         $response->assertStatus(403);
@@ -67,7 +67,7 @@ describe('List Item Store', function (): void {
 
         $response = $this->actingAs($this->owner)
             ->postJson("/api/v1/lists/{$this->list->uuid}/items", [
-                'name' => $longName
+                'name' => $longName,
             ]);
 
         $response->assertStatus(422)
@@ -80,7 +80,7 @@ describe('List Item Store', function (): void {
         $response = $this->actingAs($this->owner)
             ->postJson("/api/v1/lists/{$this->list->uuid}/items", [
                 'name' => 'Valid name',
-                'description' => $longDescription
+                'description' => $longDescription,
             ]);
 
         $response->assertStatus(422)
@@ -90,7 +90,7 @@ describe('List Item Store', function (): void {
     it('allows item without description', function () {
         $response = $this->actingAs($this->owner)
             ->postJson("/api/v1/lists/{$this->list->uuid}/items", [
-                'name' => 'Item without description'
+                'name' => 'Item without description',
             ]);
 
         $response->assertStatus(201);
@@ -98,7 +98,7 @@ describe('List Item Store', function (): void {
 
     it('requires authentication', function () {
         $response = $this->postJson("/api/v1/lists/{$this->list->uuid}/items", [
-            'name' => 'Test'
+            'name' => 'Test',
         ]);
 
         $response->assertStatus(401);

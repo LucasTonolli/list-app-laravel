@@ -13,7 +13,7 @@ describe('List Invitation Accept', function (): void {
             'token' => 'test-token-accept',
             'max_uses' => 5,
             'uses' => 0,
-            'expires_at' => now()->addMinutes(5)
+            'expires_at' => now()->addMinutes(5),
         ]);
     });
 
@@ -28,7 +28,7 @@ describe('List Invitation Accept', function (): void {
         $this->assertDatabaseHas('custom_list_user', [
             'custom_list_uuid' => $this->list->uuid,
             'user_uuid' => $user->uuid,
-            'role' => 'editor'
+            'role' => 'editor',
         ]);
     });
 
@@ -40,7 +40,7 @@ describe('List Invitation Accept', function (): void {
 
         $this->assertDatabaseHas('list_invitations', [
             'uuid' => $this->invitation->uuid,
-            'uses' => 1
+            'uses' => 1,
         ]);
     });
 

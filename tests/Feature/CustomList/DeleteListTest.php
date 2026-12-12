@@ -17,7 +17,7 @@ describe('List Delete', function (): void {
         $response->assertStatus(204);
 
         $this->assertDatabaseMissing('custom_lists', [
-            'uuid' => $this->list->uuid
+            'uuid' => $this->list->uuid,
         ]);
     });
 
@@ -30,7 +30,7 @@ describe('List Delete', function (): void {
         $response->assertStatus(403);
 
         $this->assertDatabaseHas('custom_lists', [
-            'uuid' => $this->list->uuid
+            'uuid' => $this->list->uuid,
         ]);
     });
 
@@ -44,14 +44,14 @@ describe('List Delete', function (): void {
         $response->assertStatus(403);
 
         $this->assertDatabaseHas('custom_lists', [
-            'uuid' => $this->list->uuid
+            'uuid' => $this->list->uuid,
         ]);
     });
 
     it('cascades deletion to list items', function () {
         $this->list->items()->create([
             'name' => 'Item to delete',
-            'custom_list_uuid' => $this->list->uuid
+            'custom_list_uuid' => $this->list->uuid,
         ]);
 
         $this->assertDatabaseCount('list_items', 1);

@@ -9,14 +9,14 @@ describe('List Update', function (): void {
         $this->user = User::factory()->create();
         $this->list = CustomList::factory()->create([
             'owner_uuid' => $this->user->uuid,
-            'title' => 'Original Title'
+            'title' => 'Original Title',
         ]);
     });
 
     it('allows the owner to update the title', function () {
         $response = $this->actingAs($this->user)
             ->patchJson("/api/v1/lists/{$this->list->uuid}", [
-                'title' => 'Updated Title'
+                'title' => 'Updated Title',
             ]);
 
         $response->assertStatus(200)
@@ -24,7 +24,7 @@ describe('List Update', function (): void {
 
         $this->assertDatabaseHas('custom_lists', [
             'uuid' => $this->list->uuid,
-            'title' => 'Updated Title'
+            'title' => 'Updated Title',
         ]);
     });
 
@@ -33,14 +33,14 @@ describe('List Update', function (): void {
 
         $response = $this->actingAs($stranger)
             ->patchJson("/api/v1/lists/{$this->list->uuid}", [
-                'title' => 'Hacked Title'
+                'title' => 'Hacked Title',
             ]);
 
         $response->assertStatus(403);
 
         $this->assertDatabaseHas('custom_lists', [
             'uuid' => $this->list->uuid,
-            'title' => 'Original Title'
+            'title' => 'Original Title',
         ]);
     });
 
@@ -50,7 +50,7 @@ describe('List Update', function (): void {
 
         $response = $this->actingAs($editor)
             ->patchJson("/api/v1/lists/{$this->list->uuid}", [
-                'title' => 'Editor Title'
+                'title' => 'Editor Title',
             ]);
 
         $response->assertStatus(403);
@@ -69,7 +69,7 @@ describe('List Update', function (): void {
 
         $response = $this->actingAs($this->user)
             ->patchJson("/api/v1/lists/{$this->list->uuid}", [
-                'title' => $longTitle
+                'title' => $longTitle,
             ]);
 
         $response->assertStatus(422)
@@ -78,7 +78,7 @@ describe('List Update', function (): void {
 
     it('requires authentication', function () {
         $response = $this->patchJson("/api/v1/lists/{$this->list->uuid}", [
-            'title' => 'Test'
+            'title' => 'Test',
         ]);
 
         $response->assertStatus(401);
