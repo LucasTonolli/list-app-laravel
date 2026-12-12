@@ -17,6 +17,7 @@ class ListInvitationCreatedResource extends JsonResource
         return [
             'uuid' => $this->uuid,
             'max_uses' => $this->max_uses,
+            'uses' => $this->uses,
             'created_at' => $this->created_at,
             'expires_at' => $this->expires_at,
             'list_uuid' => $this->custom_list_uuid,
